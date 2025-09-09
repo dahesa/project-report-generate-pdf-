@@ -1,0 +1,114 @@
+/* ========== Global Styles ========== */
+body {
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+h1, h2, h3 {
+    color: #0f172a;
+    margin-bottom: 12px;
+}
+
+a {
+    color: #2563eb;
+    text-decoration: none;
+}
+a:hover {
+    text-decoration: underline;
+}
+
+/* ========== Layout ========== */
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* ========== Card ========== */
+.card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* ========== Buttons ========== */
+.button, button {
+    background: #2563eb;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.button:hover, button:hover {
+    background: #1d4ed8;
+}
+button.remove {
+    background: #dc2626;
+}
+button.remove:hover {
+    background: #b91c1c;
+}
+
+/* ========== Tables ========== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+th {
+    background: #f1f5f9;
+    font-weight: 600;
+}
+
+/* ========== Form ========== */
+input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    margin-bottom: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* ========== Badges ========== */
+.tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-right: 6px;
+}
+
+/* Severity colors */
+.tag.critical { background: #fee2e2; color: #b91c1c; }
+.tag.high     { background: #ffedd5; color: #c2410c; }
+.tag.medium   { background: #fef9c3; color: #a16207; }
+.tag.low      { background: #dcfce7; color: #166534; }
+.tag.info     { background: #e0f2fe; color: #075985; }
+
+/* ========== Findings ========== */
+.finding {
+    background: #f9fafb;
+    border-left: 6px solid #94a3b8;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+.finding h4 {
+    margin: 0 0 6px 0;
+}

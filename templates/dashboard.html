@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pentest Weekly Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    /* ========== Global Styles ========== */
+    body {
+        font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f8fafc;
+        color: #1e293b;
+    }
+
+    header {
+        background: linear-gradient(135deg, #1e293b, #2563eb);
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    h1, h2, h3 {
+        color: #0f172a;
+        margin-bottom: 12px;
+    }
+
+    a {
+        color: #2563eb;
+        text-decoration: none;
+    }
+    a:hover {
+        text-decoration: underline;
+    }
+
+    /* ========== Layout ========== */
+    .container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 20px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+    }
+
+    .actions {
+        margin-bottom: 20px;
+        text-align: right;
+    }
+    .actions a {
+        text-decoration: none;
+        background: #2563eb;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+    .actions a:hover {
+        background: #1d4ed8;
+    }
+
+    /* ========== Tables ========== */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+    }
+    th, td {
+        padding: 12px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+    }
+    th {
+        background: #f1f5f9;
+        font-weight: 600;
+    }
+    tr:hover {
+        background: #f9fafb;
+    }
+
+    /* ========== Buttons ========== */
+    .btn {
+        padding: 6px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 13px;
+        font-weight: bold;
+    }
+    .btn-view { background: #27ae60; color: white; }
+    .btn-pdf { background: #e67e22; color: white; }
+    .btn:hover { opacity: 0.9; }
+
+    /* ========== Badges ========== */
+    .tag {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-right: 6px;
+    }
+    .tag.critical { background: #fee2e2; color: #b91c1c; }
+    .tag.high     { background: #ffedd5; color: #c2410c; }
+    .tag.medium   { background: #fef9c3; color: #a16207; }
+    .tag.low      { background: #dcfce7; color: #166534; }
+    .tag.info     { background: #e0f2fe; color: #075985; }
+
+    .finding-item { margin-bottom: 8px; font-size: 13px; }
+    .small { font-size: 12px; color: #555; }
+    .no-data { color: #aaa; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛡️ Pentest Weekly Dashboard</h1>
+  </header>
+
+  <div class="container">
+    <div class="actions">
+      <a href="{{ url_for('new_report') }}">+ New Report</a>
+    </div>
+
+    {% if groups %}
+      {% for week, reports in groups.items() %}
+        <h2>{{ week }}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:60px">ID</th>
+              <th style="width:25%">Target</th>
+              <th>Findings (top)</th>
+              <th style="width:180px">Created At</th>
+              <th style="width:160px">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for r in reports %}
+          <tr>
+            <td>{{ r['id'] }}</td>
+            <td>
+              {% if r['target_url'] %}
+                <a href="{{ r['target_url'] }}" target="_blank" rel="noopener">{{ r['target_url'] }}</a>
+              {% else %}
+                <span class="no-data">-</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if r['findings'] is sequence and not r['findings'] is string %}
+                {% if r['findings']|length == 0 %}
+                  <span class="no-data">No findings</span>
+                {% else %}
+                  {% for f in r['findings'][:3] %}
+                    <div class="finding-item">
+                      <span class="tag 
+                        {% if 'P1' in f['severity'] %}critical
+                        {% elif 'P2' in f['severity'] %}high
+                        {% elif 'P3' in f['severity'] %}medium
+                        {% elif 'P4' in f['severity'] %}low
+                        {% else %}info{% endif %}">
+                        {{ f['severity'] }}
+                      </span>
+                      <strong>{{ f['type'] or 'Finding' }}</strong>
+                      <div class="small">{{ f['description'] or '' }}</div>
+                      {% if f['path'] %}<div class="small">🔗 {{ f['path'] }}</div>{% endif %}
+                    </div>
+                  {% endfor %}
+                  {% if r['findings']|length > 3 %}
+                    <div class="small">...and {{ r['findings']|length - 3 }} more</div>
+                  {% endif %}
+                {% endif %}
+              {% else %}
+                <div class="small">{{ r['findings'] or 'No findings' }}</div>
+              {% endif %}
+            </td>
+            <td>{{ r['created_at'] }}</td>
+            <td>
+              <a class="btn btn-view" href="{{ url_for('view_report', report_id=r['id']) }}">View</a>
+              <a class="btn btn-pdf" href="{{ url_for('report_pdf', report_id=r['id']) }}">PDF</a>
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% endfor %}
+    {% else %}
+      <p>No reports yet. Click "New Report" to add one.</p>
+    {% endif %}
+  </div>
+</body>
+</html>
