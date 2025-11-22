@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Laporan Monitoring</title>
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            margin: 40px;
+            background-color: #fff;
+            color: #000;
+        }
+        .kop { text-align: center; border-bottom: 4px double #000; padding-bottom: 10px; margin-bottom: 30px; }
+        .kop img { width: 100%; max-height: 150px; object-fit: contain; }
+        .section-title { text-align: center; font-weight: bold; text-decoration: underline; margin-top: 20px; font-size: 18px; }
+        .info { margin-top: 20px; font-size: 15px; line-height: 1.6; }
+        .photos { margin-top: 25px; display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+        .photos img { width: 320px; height: auto; border: 1px solid #000; border-radius: 8px; object-fit: cover; }
+        .desc { margin-top: 10px; text-align: justify; font-size: 15px; white-space: pre-wrap; }
+        .footer { text-align: right; margin-top: 50px; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="kop">
+    <img src="{{ url_for('serve_kop') }}" alt="Header Image">
+</div>
+
+<div class="section-title">Laporan Monitoring</div>
+
+<div class="info">
+    <p><b>ID Monitoring:</b> {{ monitoring.id }}</p>
+    <p><b>Tanggal:</b> {{ monitoring.created_at }}</p>
+</div>
+
+<div class="section-title">Foto Kondisi Status</div>
+<div class="photos">
+    {% if monitoring.status_photos %}
+        {% for photo in monitoring.status_photos %}
+            <img src="{{ url_for('static', filename='uploads/' ~ photo) }}" alt="Status Photo">
+        {% endfor %}
+    {% else %}
+        <p>Tidak ada foto status.</p>
+    {% endif %}
+</div>
+<div class="desc">{{ monitoring.status_desc | e }}</div>
+
+<div class="section-title">Foto GSC</div>
+<div class="photos">
+    {% if monitoring.gsc_photos %}
+        {% for photo in monitoring.gsc_photos %}
+            <img src="{{ url_for('static', filename='uploads/' ~ photo) }}" alt="GSC Photo">
+        {% endfor %}
+    {% else %}
+        <p>Tidak ada foto GSC.</p>
+    {% endif %}
+</div>
+<div class="desc">{{ monitoring.gsc_desc | e }}</div>
+
+<div class="footer">
+    <p>Denpasar, {{ monitoring.created_at }}</p>
+</div>
+
+</body>
+</html>

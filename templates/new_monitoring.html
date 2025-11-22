@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>{% if monitoring %}Edit Pemantauan{% else %}Buat Pemantauan Baru{% endif %}</title>
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #000000;
+      --primary-dark: #111827;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+    body { font-family: "Inter", "Segoe UI", Arial, sans-serif; margin: 0; background: var(--bg); color: var(--text); padding: 40px 0; }
+    h1 { text-align: center; font-size: 28px; margin-bottom: 30px; font-weight: 700; color: var(--primary-dark); }
+    form { width: 90%; max-width: 1000px; margin: 0 auto; background: var(--surface); padding: 40px; border-radius: var(--radius); box-shadow: 0 6px 20px rgba(0,0,0,0.08); transition: box-shadow 0.3s ease; }
+    form:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+    h2 { margin-top: 40px; margin-bottom: 10px; font-size: 20px; color: var(--primary-dark); border-bottom: 2px solid var(--primary); padding-bottom: 6px; }
+    label { display: block; font-weight: 600; margin-top: 16px; color: #111; }
+    input[type="file"] { display: block; margin-top: 10px; margin-bottom: 15px; padding: 8px; border: 2px dashed var(--border); border-radius: var(--radius); background: #f1f5f9; width: 100%; cursor: pointer; transition: all 0.2s ease; color: #111; }
+    input[type="file"]:hover { border-color: #111; background: #f9fafb; }
+    .quill-editor { height: 180px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); margin-top: 8px; }
+    .preview-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+    .preview-container img { width: 100%; height: 120px; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: transform 0.2s ease; }
+    .preview-container img:hover { transform: scale(1.03); }
+    button { display: block; margin: 40px auto 0; padding: 14px 40px; background: #000; color: white; border: none; border-radius: var(--radius); font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    button:hover { background: #222; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+    footer { text-align: center; margin-top: 50px; color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>{% if monitoring %}✏️ Edit Pemantauan{% else %}🧾 Buat Pemantauan Baru{% endif %}</h1>
+
+  <form action="{{ url_for('new_monitoring') }}" method="POST" enctype="multipart/form-data" onsubmit="return syncQuillData()">
+
+    <h2>🧭 Dokumentasi Status Layanan Pemerintahan</h2>
+    <label>Upload Foto (minimal 10)</label>
+    <input type="file" name="doc_status[]" multiple>
+    <div class="preview-container" id="preview1"></div>
+
+    <label>Deskripsi</label>
+    <div id="editor1" class="quill-editor"></div>
+    <input type="hidden" name="desc1" id="desc1">
+
+    <h2>🌐 Dokumentasi Google Search Console</h2>
+    <label>Upload Foto (minimal 10)</label>
+    <input type="file" name="doc_google[]" multiple>
+    <div class="preview-container" id="preview2"></div>
+
+    <label>Deskripsi</label>
+    <div id="editor2" class="quill-editor"></div>
+    <input type="hidden" name="desc2" id="desc2">
+
+    <button type="submit">💾 Simpan & Generate PDF</button>
+  </form>
+
+  <footer>© 2025 Dashboard Monitoring</footer>
+
+  <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+  <script>
+    const toolbarOptions = [
+      ['bold', 'italic', 'underline', 'strike'],
+      [{ 'header': [1, 2, 3, false] }],
+      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+      ['link', 'code-block'],
+      ['clean']
+    ];
+
+    const q1 = new Quill('#editor1', { theme: 'snow', modules: { toolbar: toolbarOptions } });
+    const q2 = new Quill('#editor2', { theme: 'snow', modules: { toolbar: toolbarOptions } });
+
+    // === LOAD DATA LAMA SAAT EDIT ===
+    document.addEventListener("DOMContentLoaded", () => {
+      {% if monitoring %}
+        q1.root.innerHTML = `{{ monitoring.desc1 | safe }}`;
+        q2.root.innerHTML = `{{ monitoring.desc2 | safe }}`;
+
+        const preview1 = document.getElementById("preview1");
+        const preview2 = document.getElementById("preview2");
+
+        {% for img in monitoring.doc_status %}
+          const imgElem = document.createElement("img");
+          imgElem.src = "{{ img }}";
+          preview1.appendChild(imgElem);
+        {% endfor %}
+
+        {% for img in monitoring.doc_google %}
+          const imgElem2 = document.createElement("img");
+          imgElem2.src = "{{ img }}";
+          preview2.appendChild(imgElem2);
+        {% endfor %}
+      {% endif %}
+    });
+
+    // Sync Quill sebelum submit
+    function syncQuillData() {
+      document.getElementById('desc1').value = q1.root.innerHTML;
+      document.getElementById('desc2').value = q2.root.innerHTML;
+      return true;
+    }
+
+    // Preview gambar baru ditambahkan tanpa menghapus yang lama
+    document.querySelectorAll('input[type="file"]').forEach((input, i) => {
+      input.addEventListener("change", e => {
+        const preview = document.getElementById(`preview${i+1}`);
+        Array.from(e.target.files).forEach(file => {
+          if (file.type.startsWith("image/")) {
+            const reader = new FileReader();
+            reader.onload = ev => {
+              const img = document.createElement("img");
+              img.src = ev.target.result;
+              preview.appendChild(img); // append, jangan hapus
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

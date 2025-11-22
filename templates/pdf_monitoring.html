@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Laporan Pemantauan</title>
+  <style>
+    body {
+      font-family: "Times New Roman", Times, serif;
+      margin: 40px;
+      color: #000;
+      line-height: 1.7;
+      text-align: justify;
+    }
+
+    header {
+      text-align: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 15px;
+      margin-bottom: 25px;
+    }
+
+    
+    header img {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      display: block;
+      margin: 0 auto 10px;
+      object-fit: cover;
+    }
+
+    h1 {
+      font-size: 26px;
+      color: #000;
+      margin: 10px 0 5px;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+
+    h2 {
+      text-align: center;
+      color: #000;
+      margin-top: 35px;
+      border-bottom: 1px solid #999;
+      padding-bottom: 5px;
+      font-size: 20px;
+    }
+
+    .section {
+      margin-top: 20px;
+      padding: 10px 15px;
+      page-break-inside: avoid;
+    }
+
+   
+    .section img {
+      display: inline-block;
+      width: 360px;       
+      max-width: 100%;
+      margin: 8px;
+      border: 1px solid #999;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+
+    .desc {
+      margin-top: 15px;
+      text-align: justify;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .desc p {
+      margin: 0 0 12px 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+      border-top: 1px solid #ccc;
+      margin-top: 40px;
+      padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="kop.png" alt="Header Image">
+    <h1>Laporan Pemantauan</h1>
+    <p><b>Tanggal:</b> {{ monitoring.created_at }}</p>
+  </header>
+
+ <div class="section">
+  <h2>Dokumentasi Status Layanan Pemerintahan</h2>
+  {% for img in monitoring.status_photos %}
+    <div style="display:inline-block; text-align:center; margin:5px;">
+      <img src="{{ img }}" style="max-width:300px; display:block; margin:auto;">
+      <small>{{ img.split('/')[-1] }}</small>
+    </div>
+  {% endfor %}
+  <div class="desc">{{ monitoring.status_desc | safe }}</div>
+</div>
+
+<div class="section">
+  <h2>Dokumentasi Google Search Console</h2>
+  {% for img in monitoring.gsc_photos %}
+    <div style="display:inline-block; text-align:center; margin:5px;">
+      <img src="{{ img }}" style="max-width:300px; display:block; margin:auto;">
+      <small>{{ img.split('/')[-1] }}</small>
+    </div>
+  {% endfor %}
+  <div class="desc">{{ monitoring.gsc_desc | safe }}</div>
+</div>
+
+  <footer>
+    Laporan Pemantauan<br>
+    {{ monitoring.created_at }}
+  </footer>
+
+</body>
+</html>

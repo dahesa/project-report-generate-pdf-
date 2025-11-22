@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Pemantauan</title>
+  <style>
+    /* === Global Styles === */
+    body {
+      font-family: "Poppins", "DejaVu Sans", Arial, sans-serif;
+      background-color: #f8f9fb;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 30px 0 20px;
+      color: #1e1e1e;
+      font-size: 28px;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* === Card Styles === */
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn {
+      display: inline-block;
+      background: #000;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 15px;
+      transition: background 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #333;
+    }
+
+    /* === List Styles === */
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      background: #fdfdfd;
+      border: 1px solid #e2e2e2;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    li strong {
+      font-size: 16px;
+      color: #1e1e1e;
+    }
+
+    .desc {
+      font-size: 14px;
+      color: #444;
+      margin: 6px 0 10px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .actions a {
+      text-decoration: none;
+      font-size: 14px;
+      margin-right: 10px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      color: #fff;
+      display: inline-block;
+      transition: all 0.2s ease;
+    }
+
+    .actions a.view {
+      background-color: #000;
+    }
+
+    .actions a.view:hover {
+      background-color: #333;
+    }
+
+    .actions a.download {
+      background-color: #28a745;
+    }
+
+    .actions a.download:hover {
+      background-color: #218838;
+    }
+
+    .actions a.delete {
+      background-color: #dc3545;
+    }
+
+    .actions a.delete:hover {
+      background-color: #c82333;
+    }
+
+    .empty {
+      text-align: center;
+      color: #777;
+      font-style: italic;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Dashboard Pemantauan</h1>
+
+  <div class="container">
+    <div class="card" style="text-align:center;">
+      <a href="{{ url_for('new_monitoring') }}" class="btn">+ Buat Pemantauan Baru</a>
+    </div>
+
+    <div class="card">
+      <h3 style="color:#1e1e1e;">Daftar Pemantauan</h3>
+      {% if monitorings %}
+        <ul>
+          {% for m in monitorings %}
+            <li>
+              <strong>{{ m.created_at }}</strong>
+              <div class="desc">{{ m.status_desc | safe }}</div>
+              <div class="actions">
+                <a href="{{ url_for('view_monitoring', monitoring_id=m.id) }}" class="view">Lihat</a>
+                 <a href="{{ url_for('edit_monitoring', monitoring_id=m.id) }}" class="edit" style="background:#007bff;">Edit</a>
+                <a href="{{ url_for('monitoring_pdf', monitoring_id=m.id) }}" target="_blank" class="download">Download PDF</a>
+                <a href="{{ url_for('delete_monitoring', monitoring_id=m.id) }}" class="delete" onclick="return confirm('Yakin ingin menghapus data ini?')">Hapus</a>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">Belum ada pemantauan yang tersimpan.</p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

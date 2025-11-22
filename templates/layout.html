@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard Utama</title>
+  <style>
+    :root {
+      --primary: #0078d7;
+      --accent: #00c6ff;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #101820, #05070a 80%);
+      color: white;
+      perspective: 1500px;
+    }
+
+    .main-content {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      transition: opacity 0.6s ease;
+    }
+
+    .main-content.fade-in {
+      display: flex;
+      opacity: 1;
+    }
+
+    h1 {
+      font-size: 38px;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-shadow: 0 0 20px rgba(0,198,255,0.9);
+      margin-bottom: 60px;
+      transform: translateZ(40px);
+      transition: all 0.3s ease-out;
+    }
+
+    .menu {
+      display: flex;
+      gap: 60px;
+      transform-style: preserve-3d;
+    }
+
+    .menu a {
+      position: relative;
+      display: inline-block;
+      padding: 30px 60px;
+      background: linear-gradient(145deg, var(--primary), #004a99);
+      color: white;
+      font-size: 22px;
+      font-weight: bold;
+      text-decoration: none;
+      border-radius: 14px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 0 0 15px rgba(255,255,255,0.1);
+      overflow: hidden;
+      transition: all 0.25s ease-out;
+      transform: translateZ(20px);
+      z-index: 1;
+    }
+
+    .menu a::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -75%;
+      width: 50%;
+      height: 100%;
+      background: rgba(255,255,255,0.15);
+      transform: skewX(-25deg);
+      transition: all 0.3s ease-out;
+    }
+
+    .menu a:hover::after {
+      left: 125%;
+      transition: all 0.3s ease-out;
+    }
+
+    .menu a:hover {
+      transform: translateZ(40px) rotateX(5deg) rotateY(5deg) scale(1.08);
+      box-shadow: 0 20px 30px rgba(0,0,0,0.6), inset 0 0 25px rgba(255,255,255,0.2);
+    }
+
+    .loading {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(10, 10, 10, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 1;
+      transition: opacity 0.4s ease;
+    }
+
+
+    .portal {
+      position: fixed;
+      top: 50%; left: 50%;
+      width: 0; height: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(0,0,0,1), rgba(0,0,0,0.6), transparent 90%);
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      z-index: 999;
+      transition: transform 0.8s ease-in-out, opacity 0.8s ease-in-out;
+      pointer-events: none;
+    }
+
+    .portal.active {
+      width: 300vmax;
+      height: 300vmax;
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loading" id="loading">
+  </div>
+
+  <div class="portal" id="portal"></div>
+
+  <div class="main-content" id="mainContent">
+    <h1>Dashboard Utama</h1>
+    <div class="menu">
+      <a href="{{ url_for('dashboard_reports') }}" onclick="enterPortal(event)">Report</a>
+      <a href="{{ url_for('monitoring_dashboard') }}" onclick="enterPortal(event)">Pemantauan</a>
+    </div>
+  </div>
+
+  <script>
+    const loading = document.getElementById('loading');
+    const mainContent = document.getElementById('mainContent');
+    const portal = document.getElementById('portal');
+
+    function resetState() {
+     
+      loading.style.display = 'flex';
+      loading.style.opacity = '1';
+      mainContent.style.display = 'none';
+      mainContent.classList.remove('fade-in');
+      portal.classList.remove('active');
+      mainContent.style.opacity = '1';
+    }
+
+    function hideLoading() {
+      loading.style.opacity = '0';
+      setTimeout(() => {
+        loading.style.display = 'none';
+        mainContent.style.display = 'flex';
+        mainContent.classList.add('fade-in');
+      }, 400);
+    }
+
+    function initLoading() {
+      resetState();
+      setTimeout(hideLoading, 2000);
+    }
+
+    // Load pertama
+    window.addEventListener('DOMContentLoaded', initLoading);
+
+    
+    window.addEventListener('pageshow', (event) => {
+      initLoading();
+    });
+
+    function enterPortal(e) {
+      e.preventDefault();
+      const link = e.currentTarget.getAttribute('href');
+      const sound = new Audio('https://cdn.pixabay.com/audio/2022/03/30/audio_0e0a94cde1.mp3');
+
+      sound.play().catch(() => {});
+
+      portal.classList.add('active');
+      mainContent.style.transition = 'opacity 0.4s ease';
+      mainContent.style.opacity = '0';
+
+      setTimeout(() => {
+        window.location.href = link;
+      }, 1200);
+    }
+  </script>
+
+</body>
+</html>

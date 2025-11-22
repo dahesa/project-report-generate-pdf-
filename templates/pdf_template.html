@@ -6,54 +6,60 @@
   <style>
     body {
       font-family: "DejaVu Sans", Arial, sans-serif;
-      margin: 40px;
-      background: #f4f6f9;
+      margin: 0;
+      background: #ffffff;
       color: #333;
       font-size: 14px;
     }
+
+    /* Header image */
+    .header-img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 20px;
+    }
+
     h1 {
       text-align: center;
       font-size: 26px;
       margin-bottom: 25px;
-      color: #0078d7;
+      color: #000000;
     }
+
     h2 {
       font-size: 20px;
-      border-bottom: 2px solid #0078d7;
+      border-bottom: 2px solid #000000;
       padding-bottom: 6px;
       margin-top: 30px;
-      color: #0078d7;
+      color: #000000;
     }
+
     h3 {
       margin: 0 0 10px;
       font-size: 16px;
       color: #222;
     }
+
     .meta {
       background: #fff;
       border-radius: 8px;
       padding: 16px;
-      margin-bottom: 25px;
-      border: 1px solid #ddd;
+      margin: 0 20px 25px 20px;
+      border: 1px solid #fffefe;
       box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     }
-    .meta p {
-      margin: 6px 0;
-    }
-    .meta b {
-      display: inline-block;
-      width: 90px;
-      color: #444;
-    }
+
     .finding {
       background: #fff;
       border: 1px solid #ddd;
-      border-left: 6px solid #0078d7;
+      border-left: 6px solid #ffffff;
       border-radius: 8px;
       padding: 14px;
-      margin: 15px 0;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      margin: 15px 20px;
     }
+
     .severity {
       display: inline-block;
       padding: 4px 10px;
@@ -61,82 +67,103 @@
       font-size: 12px;
       font-weight: bold;
       margin-bottom: 10px;
-      color: #fff;
+      color: #ffffff;
     }
-    .critical { background: #d32f2f; }
-    .high { background: #f57c00; }
-    .medium { background: #fbc02d; color: #000; }
-    .low { background: #388e3c; }
+
+    .critical { background: #d32f2f; } 
+    .high { background: #f57c00; } 
+    .medium { background: #fbc02d; color: #000; } 
+    .low { background: #388e3c; } 
     .info { background: #1976d2; }
+
     .evidence {
       margin-top: 12px;
     }
-    .evidence b {
-      display: block;
-      margin-bottom: 6px;
-      color: #444;
-    }
-    .evidence img {
-      max-width: 100%;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      margin-top: 5px;
-    }
+    .evidence b { display: block; margin-bottom: 6px; color: #ffffff; }
+    .evidence img { max-width: 300px; border: 1px solid #ffffff; border-radius: 6px; margin-top: 5px; }
+
     footer {
       margin-top: 50px;
       font-size: 12px;
       text-align: center;
       color: #888;
     }
-    .emot{
-      text-align: center;
-    }
+/* perapian untuk labelnya */
+.meta {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  line-height: 1.6;
+}
+
+.meta p {
+  display: flex;
+  margin: 2px 0;
+}
+
+.meta .label {
+  min-width: 130px;   
+  font-weight: bold;
+}
+
+.meta .colon {
+  width: 10px;       
+  text-align: center;
+}
+
+.meta .isi {
+  flex: 1;            
+  white-space: pre-line;
+}
+
   </style>
 </head>
 <body>
-
-  <h1>🔍 {{ report.title }}</h1>
-
-  <div class="meta">
-    <p><b>🎯 Target:</b> {{ report.target_url }}</p>
-    <p><b>🕒 Created:</b> {{ report.created_at }}</p>
-    <p><b>📝 Notes:</b> {{ report.notes }}</p>
-  </div>
-
-  <h2>Findings</h2>
-  {% if report.findings %}
-    {% for f in report.findings %}
-      <div class="finding">
-        <h3>{{ f.type }}</h3>
-        <span class="severity {{ f.severity|lower }}">{{ f.severity }}</span>
-        <p>{{ f.description }}</p>
-        {% if f.path %}
-          <p><b>Path:</b> {{ f.path }}</p>
-        {% endif %}
-
-        {% if f.evidence %}
-          <div class="evidence">
-            <b>Evidence:</b>
-            <img src="{{ request.host_url }}static/uploads/{{ f.evidence }}" alt="evidence">
-          </div>
-        {% endif %}
-      </div>
-    {% endfor %}
-  {% else %}
-    <p>No findings recorded.</p>
-  {% endif %}
+<img src="kop.png" class="header-img" alt="Header Image">
 
 
- <footer>
-  <div class="emot">
-    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDY0IDMyIj48cmVjdCB4PSIyIiB5PSI4IiB3aWR0aD0iNjAiIGhlaWdodD0iMTYiIHJ4PSI0IiBmaWxsPSJzaWx2ZXIiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIvPjxsaW5lIHgxPSIxMiIgeTE9IjgiIHgyPSIxMiIgeTI9IjI0IiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjIiLz48bGluZSB4MT0iMjIiIHkxPSI4IiB4Mj0iMjIiIHkyPSIyNCIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyIi8+PGxpbmUgeDE9IjMyIiB5MT0iOCIgeDI9IjMyIiB5Mj0iMjQiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIvPjxsaW5lIHgxPSI0MiIgeTE9IjgiIHgyPSI0MiIgeTI9IjI0IiBzdHJva2U9ImJsYWNrIiBzdHJva2Utd2lkdGg9IjIiLz48bGluZSB4MT0iNTIiIHkxPSI4IiB4Mj0iNTIiIHkyPSIyNCIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9zdmc+" 
-         alt="Pain Headband" width="32" height="32">
-    <br>
-    Pentest Report generated by Pain<br>
-    <b>Nexora • {{ report.created_at }}</b>
-  </div>
-</footer>
+<div class="meta">
+  <p><span class="label">Kepada</span><span class="colon">:</span><span class="isi">Ketua DENPASAR-CSIRT ( Kepala Dinas Komunikasi,Informatika dan Statistik )<br>Koordinator DENPASAR-CSIRT ( Kepala Bidang Persandian )</span></p>
+  <p><span class="label">Hari, Tanggal</span><span class="colon">:</span><span class="isi">{{ report.created_at_str }}</span></p>
+  <p><span class="label">Perihal</span><span class="colon">:</span><span class="isi">Laporan Temuan Kerentanan</span></p>
+  <p><span class="label">Pelapor</span><span class="colon">:</span><span class="isi">{{ report.reporter_name }}</span></p>
+</div>
 
 
+  <hr>
+  <p><b>Url Aplikasi :</b> {{ report.target_url }}</p>
+  <p><b>Deskripsi Dampak dan Resiko :</b> {{ report.notes|safe }}</p>
+
+<h2>Proof of Concept (poc) dan Rekomendasi Perbaikan</h2>
+{% if report.findings %}
+  {% for f in report.findings %}
+    <div class="finding">
+      <h3>{{ f.type }}</h3>
+      <span class="severity 
+        {% if 'P1' in f.severity or 'critical' in f.severity|lower %}critical
+        {% elif 'P2' in f.severity or 'high' in f.severity|lower %}high
+        {% elif 'P3' in f.severity or 'medium' in f.severity|lower %}medium
+        {% elif 'P4' in f.severity or 'low' in f.severity|lower %}low
+        {% else %}info{% endif %}">
+        {{ f.severity }}
+      </span>
+      <p>{{ f.description|safe }}</p>
+      <p><b>Affected Path :</b> {{ f.path|safe }}</p>
+      
+        {% if f.evidence_urls %}
+         <div class="evidence">
+  <b>Evidence:</b><br>
+  {% for img_url in f.evidence_urls %}
+    <div style="display:inline-block; text-align:center; margin:5px;">
+      <img src="{{ img_url }}" style="max-width:300px; display:block; margin:auto;">
+      <small>{{ img_url.split('/')[-1] }}</small>  
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+</div>
+{% endfor %}
+{% else %}
+  <p>No findings available.</p>
+{% endif %}
 </body>
 </html>
